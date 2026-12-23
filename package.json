@@ -1,0 +1,16 @@
+{
+  "name": "ble-bike-lab",
+  "version": "1.0.0",
+  "description": "BLE hardware test & inspection lab for FTMS smart trainers (e.g. Elite Rivo, Wahoo) and Zwift Ride controllers.",
+  "license": "ISC",
+  "author": "levin-fankhauser",
+  "type": "commonjs",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

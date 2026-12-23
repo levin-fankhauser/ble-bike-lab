@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'"
+    />
+    <meta
+      http-equiv="X-Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'"
+    />
+    <title>ble-bike-lab — BLE Hardware Tester</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <h1>ble-bike-lab</h1>
+          <p class="subtitle">
+            Direkte BLE-Verbindung über Web Bluetooth (kein Koppeln in den macOS-Bluetooth-Einstellungen nötig).
+          </p>
+        </div>
+        <div class="header-hints">
+          <span class="hint-chip">FTMS-Rolle (z. B. Elite Rivo): Strom an &amp; BLE aktiv</span>
+          <span class="hint-chip">Zwift Ride: Z-Taste drücken (LEDs pulsieren)</span>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <!-- Card 1: Smart-Trainer (FTMS) -->
+        <section class="card" id="trainer-card">
+          <div class="card-header">
+            <div>
+              <h2>Smart-Trainer (FTMS)</h2>
+              <p class="device-sub" id="trainer-device-name">Kein Trainer verbunden</p>
+            </div>
+            <div class="card-actions">
+              <span class="badge badge-idle" id="trainer-status-badge">Getrennt</span>
+              <button class="btn btn-primary" id="btn-trainer-connect" type="button">
+                Trainer verbinden
+              </button>
+              <button class="btn btn-ghost btn-sm hidden" id="btn-trainer-forget" type="button">
+                Neu wählen
+              </button>
+            </div>
+          </div>
+
+          <p class="capabilities-line" id="trainer-capabilities">
+            Bereiche werden nach Verbindung ausgelesen (0x2AD6 / 0x2AD8).
+          </p>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <span class="metric-label">Leistung</span>
+              <span class="metric-value" id="metric-power">—</span>
+              <span class="metric-unit">Watt</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Trittfrequenz</span>
+              <span class="metric-value" id="metric-cadence">—</span>
+              <span class="metric-unit">RPM</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Drehmoment</span>
+              <span class="metric-value" id="metric-torque">—</span>
+              <span class="metric-unit">Nm</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Geschwindigkeit</span>
+              <span class="metric-value" id="metric-speed">—</span>
+              <span class="metric-unit">km/h</span>
+            </div>
+          </div>
+
+          <div class="controls-panel" id="trainer-controls">
+            <div class="control-group">
+              <div class="control-title-row">
+                <label for="erg-watts-input">ERG-Modus (Zielleistung, 0x05)</label>
+                <span class="control-hint">Für Warm-up &amp; Ausdauer</span>
+              </div>
+              <div class="preset-row">
+                <button class="btn btn-preset erg-preset" data-watts="100" type="button" disabled>
+                  100 W
+                </button>
+                <button class="btn btn-preset erg-preset" data-watts="150" type="button" disabled>
+                  150 W
+                </button>
+                <button class="btn btn-preset erg-preset" data-watts="200" type="button" disabled>
+                  200 W
+                </button>
+                <button class="btn btn-preset erg-preset" data-watts="250" type="button" disabled>
+                  250 W
+                </button>
+              </div>
+              <div class="input-row">
+                <input
+                  id="erg-watts-input"
+                  type="number"
+                  min="0"
+                  max="2000"
+                  step="5"
+                  value="150"
+                  disabled
+                />
+                <span class="input-unit">W</span>
+                <button class="btn btn-secondary" id="btn-set-erg" type="button" disabled>
+                  Setzen
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-title-row">
+                <label for="slope-slider">Steigung / Slope (Simulation, 0x11)</label>
+                <span class="control-value" id="slope-value-label">2.0 %</span>
+              </div>
+              <div class="preset-row">
+                <button class="btn btn-preset slope-preset" data-grade="0" type="button" disabled>
+                  0 %
+                </button>
+                <button class="btn btn-preset slope-preset" data-grade="2" type="button" disabled>
+                  2 %
+                </button>
+                <button class="btn btn-preset slope-preset" data-grade="5" type="button" disabled>
+                  5 %
+                </button>
+                <button class="btn btn-preset slope-preset" data-grade="10" type="button" disabled>
+                  10 %
+                </button>
+              </div>
+              <div class="input-row">
+                <input
+                  id="slope-slider"
+                  type="range"
+                  min="-5"
+                  max="18"
+                  step="0.5"
+                  value="2"
+                  disabled
+                />
+                <button class="btn btn-secondary" id="btn-set-slope" type="button" disabled>
+                  Setzen
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-title-row">
+                <label for="resistance-slider">Widerstand (Resistance Level, 0x04)</label>
+                <span class="control-value" id="resistance-value-label">5.0</span>
+              </div>
+              <div class="input-row">
+                <input
+                  id="resistance-slider"
+                  type="range"
+                  min="0"
+                  max="25"
+                  step="0.5"
+                  value="5"
+                  disabled
+                />
+                <button class="btn btn-secondary" id="btn-set-resistance" type="button" disabled>
+                  Setzen
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Zwift Ride -->
+        <section class="card" id="ride-card">
+          <div class="card-header">
+            <div>
+              <h2>Zwift Ride (Lenker-Controller)</h2>
+              <p class="device-sub" id="ride-device-name">Kein Controller verbunden</p>
+            </div>
+            <div class="card-actions">
+              <span class="badge badge-idle" id="ride-status-badge">Getrennt</span>
+              <button class="btn btn-primary" id="btn-ride-connect" type="button">
+                Zwift Ride verbinden
+              </button>
+              <button class="btn btn-ghost btn-sm hidden" id="btn-ride-forget" type="button">
+                Neu wählen
+              </button>
+            </div>
+          </div>
+
+          <div class="ride-meta-row">
+            <span class="meta-pill" id="ride-role-pill">Rolle: —</span>
+            <span class="meta-pill" id="ride-handshake-pill">Handshake: —</span>
+            <span class="meta-pill" id="ride-battery-pill">Akku: —</span>
+            <span class="meta-pill" id="ride-idle-pill">Idle: 0</span>
+          </div>
+
+          <div class="role-banner hidden" id="ride-role-banner">
+            <span id="ride-role-banner-text"></span>
+            <button
+              class="btn btn-secondary btn-sm hidden"
+              id="btn-ride-switch-master"
+              type="button"
+            >
+              Auf Links (Master) wechseln
+            </button>
+          </div>
+
+          <div class="ride-hands-grid">
+            <div class="hand-panel">
+              <h3>Linker Lenker</h3>
+              <div class="button-grid" id="ride-buttons-left"></div>
+            </div>
+            <div class="hand-panel">
+              <h3>Rechter Lenker</h3>
+              <div class="button-grid" id="ride-buttons-right"></div>
+            </div>
+          </div>
+
+          <div class="ride-levers-grid">
+            <div class="lever-panel">
+              <div class="lever-header">
+                <span>Oranger Hebel Links (Loc 0)</span>
+                <code id="lever-left-val">0</code>
+              </div>
+              <input
+                class="lever-slider"
+                id="lever-left-slider"
+                type="range"
+                min="-100"
+                max="100"
+                value="0"
+                disabled
+              />
+              <div class="lever-pills">
+                <span class="lever-pill" id="lever-left-neg">◀ -</span>
+                <span class="lever-pill" id="lever-left-pos">+ ▶</span>
+              </div>
+            </div>
+
+            <div class="lever-panel">
+              <div class="lever-header">
+                <span>Oranger Hebel Rechts (Loc 1)</span>
+                <code id="lever-right-val">0</code>
+              </div>
+              <input
+                class="lever-slider"
+                id="lever-right-slider"
+                type="range"
+                min="-100"
+                max="100"
+                value="0"
+                disabled
+              />
+              <div class="lever-pills">
+                <span class="lever-pill" id="lever-right-neg">◀ -</span>
+                <span class="lever-pill" id="lever-right-pos">+ ▶</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ride-state-box">
+            <div class="state-row">
+              <span class="state-label">Aktiv:</span>
+              <span class="state-val" id="ride-pressed-summary">Keine Taste gedrückt</span>
+            </div>
+            <div class="state-row">
+              <span class="state-label">Bitmaske:</span>
+              <code id="ride-buttonmap-hex">—</code>
+              <span class="state-label" id="ride-unknown-label"></span>
+            </div>
+            <div class="state-row">
+              <span class="state-label">Analog:</span>
+              <code id="ride-analog-summary">—</code>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Log & Raw Inspector -->
+      <section class="card log-card">
+        <div class="log-header">
+          <h2>BLE-Log &amp; Raw-Inspector</h2>
+          <div class="log-controls">
+            <button class="btn btn-secondary btn-sm" id="btn-sniffer-toggle" type="button">
+              Traffic-Sniffer starten
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-sniffer-marker" type="button" disabled>
+              Marker setzen
+            </button>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-verbose-idle" />
+              Idle/Status-Pakete (0x15/0x19) loggen
+            </label>
+            <button class="btn btn-ghost" id="btn-clear-log" type="button">Log leeren</button>
+          </div>
+        </div>
+        <div class="log-output" id="ble-log"></div>
+      </section>
+    </div>
+
+    <!-- BLE Device Picker Modal -->
+    <div class="modal-backdrop hidden" id="picker-modal" role="dialog" aria-modal="true">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h3 id="picker-title">BLE-Gerät auswählen</h3>
+          <span class="scanning-indicator">Scannt live…</span>
+        </div>
+        <p class="modal-hint" id="picker-hint">
+          Wähle dein Gerät aus der Liste. Namen werden während des Scans laufend ergänzt.
+        </p>
+        <ul class="device-list" id="picker-device-list"></ul>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="btn-picker-cancel" type="button">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./ble/ftms.js"></script>
+    <script src="./ble/zwift-ride.js"></script>
+    <script src="./renderer.js"></script>
+  </body>
+</html>
